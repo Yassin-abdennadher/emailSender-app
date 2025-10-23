@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Email Sender</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2575fc;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .form-container {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #2575fc;
+            box-shadow: 0 0 0 2px rgba(37, 117, 252, 0.2);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: #2575fc;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #1a68e8;
+        }
+        
+        .btn:disabled {
+            background: #a0c1ff;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .note {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Send an Email</h1>
+        </div>
+        
+        <div class="form-container">
+            <form id="email-form">
+                <div class="form-group">
+                    <label for="to_email">To Email</label>
+                    <input type="email" id="to_email" placeholder="recipient@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="from_name">Your Name</label>
+                    <input type="text" id="from_name" placeholder="Your Name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" placeholder="Email Subject" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" placeholder="Your message here..." required></textarea>
+                </div>
+                
+                <button type="submit" class="btn" id="send-btn">
+                    <span id="btn-text">Send Email</span>
+                </button>
+                
+                <div class="status" id="status-message"></div>
+            </form>
+            
+            <div class="note">
+                <p>This app uses EmailJS to send emails directly from the browser. You'll need to set up your own EmailJS account to make it work.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize EmailJS with your public key
+        // You need to sign up at https://www.emailjs.com/ and replace this with your own public key
+        emailjs.init("YOUR_PUBLIC_KEY_HERE");
+        
+        document.getElementById('email-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const sendBtn = document.getElementById('send-btn');
+            const btnText = document.getElementById('btn-text');
+            const statusMessage = document.getElementById('status-message');
+            
+            // Show loading state
+            sendBtn.disabled = true;
+            btnText.innerHTML = '<span class="loader"></span> Sending...';
+            statusMessage.style.display = 'none';
+            
+            // Get form values
+            const toEmail = document.getElementById('to_email').value;
+            const fromName = document.getElementById('from_name').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            // Send email using EmailJS
+            emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+                to_email: toEmail,
+                from_name: fromName,
+                subject: subject,
+                message: message
+            })
+            .then(function(response) {
+                // Success
+                statusMessage.textContent = "Email sent successfully!";
+                statusMessage.className = "status success";
+                statusMessage.style.display = 'block';
+                
+                // Reset form
+                document.getElementById('email-form').reset();
+            }, function(error) {
+                // Error
+                statusMessage.textContent = "Failed to send email. Please check your EmailJS configuration.";
+                statusMessage.className = "status error";
+                statusMessage.style.display = 'block';
+                console.error("EmailJS Error:", error);
+            })
+            .finally(function() {
+                // Reset button state
+                sendBtn.disabled = false;
+                btnText.textContent = "Send Email";
+            });
+        });
+    </script>
+</body>
+</html>
